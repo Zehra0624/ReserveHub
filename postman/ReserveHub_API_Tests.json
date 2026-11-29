@@ -1,0 +1,463 @@
+{
+  "info": {
+    "name": "ReserveHub API Tests",
+    "_postman_id": "a7f3e210-4b2c-4f8a-9c1d-1234567890ab",
+    "description": "End-to-end API test collection for ReserveHub Room Reservation Management System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Register Customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201 or 409 if already registered', function () {",
+              "    pm.expect([201, 409]).to.include(pm.response.code);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Response has success boolean and message', function () {",
+              "    pm.expect(json).to.have.property('success');",
+              "    pm.expect(json).to.have.property('message');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Customer\",\n  \"email\": \"postman.customer@reservehub.local\",\n  \"password\": \"Customer@123\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "02. Customer Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Login succeeds and returns access_token', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data).to.have.property('access_token');",
+              "    pm.expect(json.data.user).to.not.have.property('password_hash');",
+              "});",
+              "pm.environment.set('customer_token', json.data.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alice@reservehub.local\",\n  \"password\": \"Customer@123\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "03. Admin Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Admin login succeeds', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.user.role).to.eql('admin');",
+              "});",
+              "pm.environment.set('admin_token', json.data.access_token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@reservehub.local\",\n  \"password\": \"Admin@12345\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      }
+    },
+    {
+      "name": "04. Get Current User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Profile contains id, email, and role', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.user).to.have.property('id');",
+              "    pm.expect(json.data.user).to.have.property('email');",
+              "    pm.expect(json.data.user).to.have.property('role');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "05. Get Rooms",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Rooms list is non-empty array', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.rooms).to.be.an('array').that.is.not.empty;",
+              "});",
+              "pm.environment.set('room_id', json.data.rooms[0].id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/rooms",
+          "host": ["{{base_url}}"],
+          "path": ["api", "rooms"]
+        }
+      }
+    },
+    {
+      "name": "06. Get Room Details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Room details returned', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.room).to.have.property('room_name');",
+              "    pm.expect(json.data.room).to.have.property('capacity');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/rooms/{{room_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "rooms", "{{room_id}}"]
+        }
+      }
+    },
+    {
+      "name": "07. Check Room Availability",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Availability payload has reserved_slots and requested_slot', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data).to.have.property('reserved_slots');",
+              "    pm.expect(json.data.requested_slot).to.have.property('is_available');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/rooms/{{room_id}}/availability?date={{reservation_date}}&start_time=10:00&end_time=11:00",
+          "host": ["{{base_url}}"],
+          "path": ["api", "rooms", "{{room_id}}", "availability"],
+          "query": [
+            { "key": "date", "value": "{{reservation_date}}" },
+            { "key": "start_time", "value": "10:00" },
+            { "key": "end_time", "value": "11:00" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "08. Create Reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 201', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Reservation created in Pending status', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('Pending');",
+              "    pm.expect(json.data).to.have.property('reservation_id');",
+              "});",
+              "pm.environment.set('reservation_id', json.data.reservation_id);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": {{room_id}},\n  \"reservation_date\": \"{{reservation_date}}\",\n  \"start_time\": \"10:00\",\n  \"end_time\": \"11:00\",\n  \"attendees\": 4,\n  \"purpose\": \"SQE Project Review Meeting\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/reservations",
+          "host": ["{{base_url}}"],
+          "path": ["api", "reservations"]
+        }
+      }
+    },
+    {
+      "name": "09. Get My Reservations",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Reservations array returned', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.reservations).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations",
+          "host": ["{{base_url}}"],
+          "path": ["api", "reservations"]
+        }
+      }
+    },
+    {
+      "name": "10. Admin Approve Reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Status updated to Confirmed', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('Confirmed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Confirmed\",\n  \"remarks\": \"Approved via Postman\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/admin/reservations/{{reservation_id}}/status",
+          "host": ["{{base_url}}"],
+          "path": ["api", "admin", "reservations", "{{reservation_id}}", "status"]
+        }
+      }
+    },
+    {
+      "name": "11. Cancel Reservation",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Status updated to Cancelled', function () {",
+              "    pm.expect(json.success).to.eql(true);",
+              "    pm.expect(json.data.status).to.eql('Cancelled');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/reservations/{{reservation_id}}/cancel",
+          "host": ["{{base_url}}"],
+          "path": ["api", "reservations", "{{reservation_id}}", "cancel"]
+        }
+      }
+    },
+    {
+      "name": "12. Negative Reservation Request (Invalid Attendees)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 400', function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Error response returned with INVALID_ATTENDEES', function () {",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.error_code).to.eql('INVALID_ATTENDEES');",
+              "    pm.expect(json.message).to.be.a('string').and.not.empty;",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"room_id\": {{room_id}},\n  \"reservation_date\": \"{{reservation_date}}\",\n  \"start_time\": \"12:00\",\n  \"end_time\": \"13:00\",\n  \"attendees\": 0,\n  \"purpose\": \"Invalid attendee count test\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/reservations",
+          "host": ["{{base_url}}"],
+          "path": ["api", "reservations"]
+        }
+      }
+    },
+    {
+      "name": "13. Unauthorized Admin Request (Customer Token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status code is 403 Forbidden', function () {",
+              "    pm.response.to.have.status(403);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Error code is FORBIDDEN', function () {",
+              "    pm.expect(json.success).to.eql(false);",
+              "    pm.expect(json.error_code).to.eql('FORBIDDEN');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{customer_token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/admin/statistics",
+          "host": ["{{base_url}}"],
+          "path": ["api", "admin", "statistics"]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "description": "ReserveHub helps customers discover and book rooms, while giving administrators tools to manage reservations, spaces, users, and reports.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

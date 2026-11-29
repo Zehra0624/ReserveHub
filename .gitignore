@@ -1,0 +1,30 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing and reports
+.pytest_cache/
+.coverage
+htmlcov/
+reports/*.html
+reports/*.xml
+reports/*.csv
+reports/*.jtl
+!reports/.gitkeep
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
