@@ -1,0 +1,17 @@
+11/29/2026, 4:42:08 PM - TEST 1: Room listing: started
+11/29/2026, 4:42:10 PM - Room listing displayed successfully
+11/29/2026, 4:42:10 PM - Screenshot saved: 01-room-listing.png
+11/29/2026, 4:42:10 PM - TEST 1: Room listing PASSED
+11/29/2026, 4:42:10 PM - TEST 2: Invalid login: started
+11/29/2026, 4:42:22 PM - Invalid login correctly rejected: ! Invalid email or password
+11/29/2026, 4:42:22 PM - Screenshot saved: 02-invalid-login.png
+11/29/2026, 4:42:22 PM - TEST 2: Invalid login PASSED
+11/29/2026, 4:42:22 PM - TEST 3: Successful login: started
+11/29/2026, 4:42:34 PM - Successful login verified
+11/29/2026, 4:42:34 PM - Screenshot saved: 03-successful-login.png
+11/29/2026, 4:42:34 PM - TEST 3: Successful login PASSED
+11/29/2026, 4:42:34 PM - --------------------------------
+11/29/2026, 4:42:34 PM - TOTAL TESTS: 3
+11/29/2026, 4:42:34 PM - PASSED: 3
+11/29/2026, 4:42:34 PM - FAILED: 0
+11/29/2026, 4:42:34 PM - --------------------------------

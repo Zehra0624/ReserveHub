@@ -1,7 +1,14 @@
-# Virtual environment
+
+# Virtual environments
 venv/
 .venv/
 env/
+.venv_original_zip/
+
+# Node.js dependencies and build output
+node_modules/
+Frontend/node_modules/
+Frontend/dist/
 
 # Environment variables
 .env

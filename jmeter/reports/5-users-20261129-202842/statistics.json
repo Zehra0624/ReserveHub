@@ -1,0 +1,34 @@
+{
+  "GET /api/rooms" : {
+    "transaction" : "GET /api/rooms",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 16.96,
+    "medianResTime" : 14.0,
+    "minResTime" : 10.0,
+    "maxResTime" : 101.0,
+    "pct1ResTime" : 19.9,
+    "pct2ResTime" : 22.89999999999999,
+    "pct3ResTime" : 101.0,
+    "throughput" : 12.846865364850977,
+    "receivedKBytesPerSec" : 60.90969858042138,
+    "sentKBytesPerSec" : 1.9069565775950668
+  },
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 50,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 16.96,
+    "medianResTime" : 14.0,
+    "minResTime" : 10.0,
+    "maxResTime" : 101.0,
+    "pct1ResTime" : 19.9,
+    "pct2ResTime" : 22.89999999999999,
+    "pct3ResTime" : 101.0,
+    "throughput" : 12.846865364850977,
+    "receivedKBytesPerSec" : 60.90969858042138,
+    "sentKBytesPerSec" : 1.9069565775950668
+  }
+}
